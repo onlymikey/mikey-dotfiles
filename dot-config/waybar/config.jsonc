@@ -1,6 +1,10 @@
 {
 	"layer": "top",
 	"spacing": 8,
+	"output": [
+    "HDMI-A-1",
+    "DP-3"
+  	],
 	"modules-left": [
 		"custom/wlogout",
 		"hyprland/workspaces",
@@ -49,16 +53,24 @@
 		"dynamic-order": ["album", "position", "length"]
 	},
 	"hyprland/workspaces": {
-		"show-special": true,
-		"format": "{icon}",
-		"format-icons": {
-			"scratchpad": "S",
-			"ecratchpad": "E",
-			"dcratchpad": "D"
-		},
-		"on-scroll-up": "hyprctl dispatch workspace e+1",
-		"on-scroll-down": "hyprctl dispatch workspace e-1"
+	"show-special": true,
+	"format": "{icon}",
+	"all-outputs": true,
+	"format-icons": {
+		"scratchpad": "S",
+		"ecratchpad": "E",
+		"dcratchpad": "D"
 	},
+
+	// Esto hace que SIEMPRE se muestren
+	"persistent-workspaces": {
+		"*": [1, 2, 3]
+	},
+
+	"on-scroll-up": "hyprctl dispatch workspace m+1",
+	"on-scroll-down": "hyprctl dispatch workspace m-1"
+	}
+,
 	"custom/wlogout": {
 		"format": "󰤄",
 		"on-click": "~/.config/scripts/menus/system-actions.sh",

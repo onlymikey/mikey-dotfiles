@@ -2,7 +2,9 @@
 actions="neofetch
 cava
 cbonsai
-scrcpy"
+scrcpy
+wifi
+bluetooth"
 
 action=$(echo "$actions" | wofi --show dmenu)
 
@@ -19,9 +21,15 @@ case $action in
 	scrcpy)
 		# Verifica si el dispositivo ADB está conectado y ejecuta scrcpy
 		if adb devices | grep -q "device$"; then
-			scrcpy
+			scrcpy --video-bit-rate 20M --max-fps 90 --window-title "Phone" --window-borderless --stay-awake
 		else
 			notify-send "No device detected" "Please connect an Android device."
 		fi
+		;;
+	wifi)
+		kitty --class candy_wifi -o window_padding_width=20 /home/Mikey/.config/scripts/menus/fzf-wifi.sh
+		;;
+	bluetooth)
+		/home/Mikey/.config/scripts/menus/wofi-blu.sh
 		;;
 esac

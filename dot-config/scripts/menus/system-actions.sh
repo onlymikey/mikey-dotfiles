@@ -11,7 +11,7 @@ case $(echo "$actions" | wofi --prompt Action --show dmenu) in
 		pidof hyprlock || hyprlock
 		;;
 	Logout)
-		loginctl terminate-user $USER
+		hyprctl dispatch exit
 		;;
 	Shutdown)
 		systemctl poweroff
@@ -20,7 +20,8 @@ case $(echo "$actions" | wofi --prompt Action --show dmenu) in
 		systemctl reboot
 		;;
 	Suspend)
-		systemctl suspend
-		pidof hyprlock || hyprlock
+		pidof hyprlock || hyprlock & disown
+    	sleep 0.3
+    	systemctl suspend
 		;;
 esac
