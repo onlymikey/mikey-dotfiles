@@ -2,8 +2,7 @@
 	"layer": "top",
 	"spacing": 8,
 	"output": [
-    "HDMI-A-1",
-    "DP-3"
+    "eDP-1"
   	],
 	"modules-left": [
 		"custom/wlogout",
@@ -14,10 +13,12 @@
 		"mpris"
 	],
 	"modules-right": [
-		"pulseaudio",
-		"cpu",
-		"network",
-		"clock"
+	"pulseaudio",
+	"custom/brightness",
+	"cpu",
+	"network",
+	"battery",
+	"clock"
 	],
 
 	"cpu": {
@@ -52,6 +53,18 @@
 		"tooltip-format": "{dynamic}",
 		"dynamic-order": ["album", "position", "length"]
 	},
+
+	"custom/brightness": {
+  "exec": "~/.config/scripts/waybar/brightness.sh",
+  "interval": 2,
+  "return-type": "json",
+  "format": "{}",
+  "tooltip": true,
+  "on-scroll-up": "brightnessctl set +5%",
+  "on-scroll-down": "brightnessctl set 5%-"
+},
+
+	
 	"hyprland/workspaces": {
 	"show-special": true,
 	"format": "{icon}",
@@ -61,6 +74,7 @@
 		"ecratchpad": "E",
 		"dcratchpad": "D"
 	},
+	
 
 	// Esto hace que SIEMPRE se muestren
 	"persistent-workspaces": {
@@ -75,5 +89,25 @@
 		"format": "󰤄",
 		"on-click": "~/.config/scripts/menus/system-actions.sh",
 		"tooltip": false
-	}
+	},
+	"battery": {
+  "states": {
+    "good": 80,
+    "warning": 30,
+    "critical": 15
+  },
+  "format": "{icon}  {capacity}%",
+  "format-charging": "󰂄  {capacity}%",
+  "format-plugged": "󰂄  {capacity}%",
+  "format-icons": [
+    "",  // empty
+    "",  // quarter
+    "",  // half
+    "",  // three quarters
+    ""   // full
+  ],
+  "tooltip-format": "Battery: {capacity}%\nTime: {time}\nPower: {power}W",
+  "on-click": "~/.config/scripts/waybar/cycle-power-profile.sh"
 }
+}
+

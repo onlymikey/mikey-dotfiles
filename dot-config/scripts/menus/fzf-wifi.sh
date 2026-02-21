@@ -2,38 +2,53 @@
 set -euo pipefail
 
 # Rescan para lista actualizada
-nmcli dev wifi rescan >/dev/null 2>&1
+nmcli dev wifi rescan >/dev/null 2>&1 || true
 
-# Listado limpio
-NETWORKS=$(nmcli -t -f SSID,SECURITY,SIGNAL dev wifi | awk -F: 'NF>=3 {printf "%-30s  %4s%%  %s\n", $1, $3, $2}')
+# Usamos separadores seguros:
+# - nmcli: separador = TAB
+# - fzf: display bonito, pero el payload real via TAB al final
+SEP=$'\t'
 
-[[ -z "$NETWORKS" ]] && { echo "No Wi-Fi networks found."; exit 1; }
+# Trae: SSID<TAB>SECURITY<TAB>SIGNAL
+# Nota: some hidden networks pueden salir SSID vacío; los filtramos.
+mapfile -t LINES < <(
+  nmcli -t -f SSID,SECURITY,SIGNAL dev wifi \
+  | awk -F'\t' 'NF>=3 && $1!="" {print}'
+)
 
-# Menú con fzf (usa tus colores de terminal)
-CHOSEN=$(echo "$NETWORKS" | fzf --ansi --prompt="Select Wi-Fi > " --layout=reverse --height=80%)
+[[ ${#LINES[@]} -eq 0 ]] && { echo "No Wi-Fi networks found."; exit 1; }
+
+# Construye menú:
+#   [DISPLAY COLUMNA] ... <TAB>SSID<TAB>SECURITY
+MENU=$(
+  printf '%s\n' "${LINES[@]}" \
+  | awk -F'\t' '{
+      ssid=$1; sec=$2; sig=$3;
+      # display fijo + payload al final
+      printf "%-30s  %4s%%  %-20s\t%s\t%s\n", ssid, sig, sec, ssid, sec
+    }'
+)
+
+CHOSEN=$(printf '%s\n' "$MENU" | fzf --ansi --prompt="Select Wi-Fi > " --layout=reverse --height=80%)
 [[ -z "$CHOSEN" ]] && exit 0
 
-SSID=$(echo "$CHOSEN" | awk '{print $1}')
-SECURITY=$(echo "$CHOSEN" | awk '{print $NF}')
+# Extrae SSID y SECURITY del payload (después del TAB)
+SSID=$(printf '%s' "$CHOSEN" | awk -F'\t' '{print $(NF-1)}')
+SECURITY=$(printf '%s' "$CHOSEN" | awk -F'\t' '{print $NF}')
 
-# Conexiones guardadas
-if nmcli -t -f NAME connection show | grep -qx "$SSID"; then
-    echo "Reconnecting to $SSID..."
-    nmcli connection up "$SSID" && { echo "✅ Connected"; exit 0; }
+# Conexiones guardadas (mejor comparar por NAME exacto)
+if nmcli -t -f NAME connection show | grep -Fxq "$SSID"; then
+  echo "Reconnecting to '$SSID'..."
+  nmcli connection up "$SSID" && { echo "✅ Connected"; exit 0; }
 fi
 
 # Pedir contraseña si necesario
-if [[ "$SECURITY" != "--" && "$SECURITY" != "" ]]; then
-    read -rsp "Password for '$SSID': " PASSWORD
-    echo
-    nmcli -w 10 dev wifi connect "$SSID" password "$PASSWORD"
+if [[ "$SECURITY" != "--" && -n "$SECURITY" ]]; then
+  read -rsp "Password for '$SSID': " PASSWORD
+  echo
+  nmcli -w 10 dev wifi connect "$SSID" password "$PASSWORD"
 else
-    nmcli -w 10 dev wifi connect "$SSID"
+  nmcli -w 10 dev wifi connect "$SSID"
 fi
 
-# Resultado
-if [[ $? -eq 0 ]]; then
-    echo "✅ Connected to $SSID"
-else
-    echo "❌ Connection failed"
-fi
+echo "✅ Connected to '$SSID'"

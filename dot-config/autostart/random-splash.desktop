@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Exec=/home/mikey/Scripts/random-theme.sh
+Hidden=false
+NoDisplay=true
+X-KDE-AutostartScript=true

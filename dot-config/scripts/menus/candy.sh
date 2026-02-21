@@ -27,9 +27,9 @@ case $action in
 		fi
 		;;
 	wifi)
-		kitty --class candy_wifi -o window_padding_width=20 /home/Mikey/.config/scripts/menus/fzf-wifi.sh
+		kitty --class candy_wifi -o window_padding_width=20 /home/mikey/.config/scripts/menus/fzf-wifi.sh
 		;;
 	bluetooth)
-		/home/Mikey/.config/scripts/menus/wofi-blu.sh
+		/home/mikey/.config/scripts/menus/wofi-blu.sh
 		;;
 esac
